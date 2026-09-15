@@ -11,8 +11,7 @@
 
 # IMPORT MODULE
 #################
-module load bioinfo/Trimmomatic-0.38
-module load java/22.0.2
+module load trimmomatic/0.39/java
 
 # SET YOUR VARIABLES
 ####################
@@ -53,7 +52,7 @@ echo "Input R2: ${fastq_path}${fastq_R2}"
 
 # Run Trimmomatic
 #################
-java -Xmx100g -jar PE \
+trimmomatic PE \
     -threads 20 \
     -phred33 \
     ${fastq_R1} \
