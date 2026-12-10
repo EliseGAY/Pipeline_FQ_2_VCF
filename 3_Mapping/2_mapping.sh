@@ -44,13 +44,12 @@ mkdir -p ${Temp_duplicates_folder}
 
 # 1. MAPPING STEP
 ##################
-# options :  -t (thread) -M (don't allow multiple mapping) -R (add tag "RGID" on reads : needed for GATK)
-# samtools : transform SAM in BAM
+# options :  -t (thread) -M (don't allow multiple mapping) -R (add tag "RGID" on reads, needed for GATK) 
+# samtools : transform SAM in BAM and sort by coordinate -F 4 : Don't save the unmmapped reads 
 
-bwa mem -t 30 -M -R "@RG\tID:${current_sample}_1\tSM:${current_sample}" ${Genome} ${fastq_R1} ${fastq_R2} | samtools view -bS -1 -h > ${current_sample}.bam.gz
-
-# sort read by coordinate
-samtools sort -l 6 -o ${current_sample}.sorted.bam.gz -O bam -@ 30 ${current_sample}.bam.gz
+bwa mem -t 30 -M -R "@RG\tID:${current_sample}_1\tSM:${current_sample}" ${Genome} ${fastq_R1} ${fastq_R2} | samtools view -u -F 4 | samtools sort -l 6 -@ 30 -o ${current_sample}.sorted.bam.gz -O bam
+# samtools index
+samtools index ${current_sample}.sorted.bam.gz
 
 # 2. MARK DUPLICATES
 #######################
@@ -65,5 +64,8 @@ samtools index ${current_sample}.sorted.duplicates.bam.gz
 
 # 3. Get statistics on BAM
 ###########################
-samtools stats -@30 ${current_sample}.sorted.duplicates.bam.gz >> ${current_sample}.bam.stats
-samtools coverage -o ${current_sample}_metrics_coverage.txt ${current_sample}.sorted.duplicates.bam.gz
+samtools stats -@30 ${current_sample}.sorted.duplicates.bam.gz >> ${current_sample}.sorted.duplicates.bam.stats
+samtools coverage -o ${current_sample}_metrics_coverage.txt ${current_sample}.sorted.duplicates.bam.g
+
+# remove temporary bam
+rm -f ${current_sample}.sorted.bam.gz
