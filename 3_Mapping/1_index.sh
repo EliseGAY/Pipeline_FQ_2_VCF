@@ -10,6 +10,9 @@
 
 # IMPORT MODULE
 module load bwa-0.7.17
+module load picard
+module load samtools
+module load minimap2/2.28
 
 #=========================#
 # Load Path and file name
@@ -23,13 +26,14 @@ p="XXXXX.fasta"
 #===================#
 # Indexing with BWA
 #===================#
-
+# bwa
 bwa index -p ${p} ${fasta_file}
+
+# index with minimap2
+minimap2 -d ${p}.mmi ${fasta_file}
 
 # Picard index
 picard CreateSequenceDictionary  R=${fasta_file}
 
 # samtools index
 samtools faidx ${fasta_file}
-
-
